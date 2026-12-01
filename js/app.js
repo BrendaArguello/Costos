@@ -1363,7 +1363,7 @@ function renderPanoramaTrimestral(prodKey, escenario, fuente, mult, tasaISR, inc
     const costeoProd = state.ultimoCosteoUnitario[prodKey] || { mp: 0, mo: 0, gif: 0 };
     const trimestres = ['Q1', 'Q2', 'Q3', 'Q4'];
 
-    let sumV = 0, sumPV = 0, sumCosto = 0, sumUNeta = 0, sumUnid = 0;
+    let sumV = 0, sumPV = 0, sumCosto = 0, sumGastos = 0, sumUBruta = 0, sumUNeta = 0, sumUnid = 0;
     let html = '';
 
     trimestres.forEach(q => {
@@ -1381,10 +1381,17 @@ function renderPanoramaTrimestral(prodKey, escenario, fuente, mult, tasaISR, inc
             unitMP: costeoProd.mp, unitMO: costeoProd.mo, unitGIF: costeoProd.gif
         });
 
+        const costoTrim = r.derivada.presupuestoCostoProduccion;
+        const gastosTrim = r.derivada.gastosOpProy;
+        const uBrutaTrim = r.derivada.utilidadBrutaProy;
+        const uNetaTrim = r.derivada.utilidadNetaProy;
+
         sumV += r.historia.ventasHistoricas;
         sumPV += r.formula.pv;
-        sumCosto += r.derivada.presupuestoCostoProduccion;
-        sumUNeta += r.derivada.utilidadNetaProy;
+        sumCosto += costoTrim;
+        sumGastos += gastosTrim;
+        sumUBruta += uBrutaTrim;
+        sumUNeta += uNetaTrim;
         sumUnid += r.derivada.unidadesProducir;
 
         const isSelected = document.getElementById('pres-horizonte')?.value === q;
@@ -1392,6 +1399,69 @@ function renderPanoramaTrimestral(prodKey, escenario, fuente, mult, tasaISR, inc
             <tr class="${isSelected ? 'bg-blue-50 font-bold' : 'hover:bg-slate-50'}">
                 <td class="p-2 border text-left font-bold text-blue-950">${ciclo.nombre}</td>
                 <td class="p-2 border text-indigo-900 font-semibold">${ciclo.cicloCorto}</td>
+                <td class="p-2 border text-right font-mono">${formatMXN(r.historia.ventasHistoricas)}</td>
+                <td class="p-2 border text-right font-mono font-extrabold text-emerald-700">${formatMXN(r.formula.pv)}</td>
+                <td class="p-2 border text-right font-mono">${formatMXN(costoTrim)}</td>
+                <td class="p-2 border text-right font-mono">${formatMXN(gastosTrim)}</td>
+                <td class="p-2 border text-right font-mono font-bold text-blue-950">${formatMXN(uBrutaTrim)}</td>
+                <td class="p-2 border text-right font-mono font-bold text-emerald-800">${formatMXN(uNetaTrim)}</td>
+                <td class="p-2 border font-extrabold">${r.derivada.unidadesProducir.toLocaleString('es-MX')} pzas</td>
+            </tr>
+        `;
+    });
+
+    html += `
+        <tr class="bg-blue-950 text-white font-black">
+            <td colspan="2" class="p-2.5 border text-right uppercase">CONSOLIDADO ANUAL 2026 (SUMA Q1 – Q4):</td>
+            <td class="p-2.5 border text-right font-mono">${formatMXN(sumV)}</td>
+            <td class="p-2.5 border text-right font-mono text-emerald-400">${formatMXN(sumPV)}</td>
+            <td class="p-2.5 border text-right font-mono">${formatMXN(sumCosto)}</td>
+            <td class="p-2.5 border text-right font-mono">${formatMXN(sumGastos)}</td>
+            <td class="p-2.5 border text-right font-mono text-blue-200">${formatMXN(sumUBruta)}</td>
+            <td class="p-2.5 border text-right font-mono text-emerald-300">${formatMXN(sumUNeta)}</td>
+            <td class="p-2.5 border">${sumUnid.toLocaleString('es-MX')} pzas</td>
+        </tr>
+    `;
+
+    tbody.innerHTML = html;
+}
+
+function renderPanoramaSemestral(prodKey, escenario, fuente, mult, tasaISR, incluirPTU) {
+    const tbody = document.getElementById('tb-pres-semestres');
+    if (!tbody || typeof BudgetEngine === 'undefined') return;
+
+    const costeoProd = state.ultimoCosteoUnitario[prodKey] || { mp: 0, mo: 0, gif: 0 };
+    const semestres = ['S1', 'S2'];
+
+    let sumV = 0, sumPV = 0, sumCosto = 0, sumUNeta = 0, sumUnid = 0;
+    let html = '';
+
+    semestres.forEach(s => {
+        const ciclo = OPTICAL_MARKET_CYCLES[s];
+        const pCiclo = ciclo[escenario] || ciclo.REALISTA;
+        const base = obtenerSumaBasePorHorizonte(s, fuente);
+
+        const r = BudgetEngine.calculate({
+            gif: base.gif, mo: base.mo, admon: base.admon, venta: base.venta, distrib: base.distrib,
+            multiplicadorVentas: mult, tasaISR, incluirPTU,
+            inventarioFinalDeseado: pCiclo.invFinal,
+            fAjuste: pCiclo.fAjuste, fCambio: pCiclo.fCambio, fCrecimiento: pCiclo.fCrec,
+            eInflacion: pCiclo.eInf, eDolar: pCiclo.eDolar, ePib: pCiclo.ePib,
+            dAdminPct: pCiclo.dAdmin,
+            unitMP: costeoProd.mp, unitMO: costeoProd.mo, unitGIF: costeoProd.gif
+        });
+
+        sumV += r.historia.ventasHistoricas;
+        sumPV += r.formula.pv;
+        sumCosto += r.derivada.presupuestoCostoProduccion;
+        sumUNeta += r.derivada.utilidadNetaProy;
+        sumUnid += r.derivada.unidadesProducir;
+
+        const isSelected = document.getElementById('pres-horizonte')?.value === s;
+        html += `
+            <tr class="${isSelected ? 'bg-indigo-50 font-bold' : 'hover:bg-slate-50'}">
+                <td class="p-2 border text-left font-bold text-indigo-950">${ciclo.nombre}</td>
+                <td class="p-2 border text-indigo-800 font-semibold">${ciclo.cicloCorto}</td>
                 <td class="p-2 border text-right font-mono">${formatMXN(r.historia.ventasHistoricas)}</td>
                 <td class="p-2 border text-right font-mono font-extrabold text-emerald-700">${formatMXN(r.formula.pv)}</td>
                 <td class="p-2 border text-right font-mono">${formatMXN(r.derivada.presupuestoCostoProduccion)}</td>
@@ -1402,8 +1472,8 @@ function renderPanoramaTrimestral(prodKey, escenario, fuente, mult, tasaISR, inc
     });
 
     html += `
-        <tr class="bg-blue-950 text-white font-black">
-            <td colspan="2" class="p-2.5 border text-right uppercase">CONSOLIDADO ANUAL 2026 (SUMA Q1 – Q4):</td>
+        <tr class="bg-indigo-950 text-white font-black">
+            <td colspan="2" class="p-2.5 border text-right uppercase">CONSOLIDADO ANUAL 2026 (SUMA S1 + S2):</td>
             <td class="p-2.5 border text-right font-mono">${formatMXN(sumV)}</td>
             <td class="p-2.5 border text-right font-mono text-emerald-400">${formatMXN(sumPV)}</td>
             <td class="p-2.5 border text-right font-mono">${formatMXN(sumCosto)}</td>
@@ -1472,6 +1542,7 @@ window.recalcularPresupuestoUI = function() {
 
     // Renderizar Tabla Panorámica Trimestral (Q1 - Q4 + Anual)
     renderPanoramaTrimestral(prodKey, escenario, fuente, mult, tasaISR, incluirPTU);
+    renderPanoramaSemestral(prodKey, escenario, fuente, mult, tasaISR, incluirPTU);
 
     // 1. Tabla Estado de Resultados Comparativo
     const tbodyEdo = document.getElementById('tb-pres-edo');
@@ -1815,4 +1886,15 @@ window.printSpecificReport = function(btn, tituloReporte = "Documento") {
         </html>
     `);
     printWindow.document.close();
+};
+
+window.toggleMemoriaTecnicaPresupuesto = function() {
+    const panel = document.getElementById('panel-memoria-tecnica-presupuesto');
+    const btn = document.getElementById('btn-toggle-memoria-presupuesto');
+    if (!panel) return;
+
+    const isHidden = panel.classList.toggle('hidden');
+    if (btn) {
+        btn.innerText = isHidden ? '👁️ Mostrar Memoria Técnica' : '🙈 Ocultar Memoria Técnica';
+    }
 };
