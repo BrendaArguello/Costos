@@ -852,6 +852,8 @@
                                 <option value="Q2">Q2 (Abr–Jun) • Primavera y Día de Madres/Padre</option>
                                 <option value="Q3" selected>Q3 (Jul–Sep) • Regreso a Clases (Temporada Alta)</option>
                                 <option value="Q4">Q4 (Oct–Dic) • Buen Fin y Cierre Anual</option>
+                                <option value="S1">S1 (Ene–Jun) • Primer Semestre (Q1 + Q2)</option> 
+                                <option value="S2">S2 (Jul–Dic) • Segundo Semestre (Q3 + Q4)</option> 
                                 <option value="ANUAL">ANUAL (12 Meses) • Consolidado Ejercicio 2026</option>
                             </select>
                         </div>
@@ -1006,8 +1008,12 @@
                         </button>
                     </div>
 
-                    <!-- KPIs Resumen -->
+                    <!-- KPIs Resumen (Orden: Unidades a Producir -> Ventas Históricas -> Ventas Presupuestadas -> Utilidad Neta) -->
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+                            <span class="text-[10px] font-bold uppercase text-slate-500 block">Unidades a Producir</span>
+                            <p id="pres-kpi-unidades" class="text-lg font-black text-indigo-950 font-mono">0 Pzas</p>
+                        </div>
                         <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                             <span class="text-[10px] font-bold uppercase text-slate-500 block">Ventas Históricas Base (V)</span>
                             <p id="pres-kpi-v" class="text-lg font-black text-blue-950 font-mono">$0.00 MXN</p>
@@ -1015,10 +1021,6 @@
                         <div class="p-3.5 bg-blue-950 text-white rounded-xl shadow">
                             <span class="text-[10px] font-bold uppercase text-blue-300 block">Ventas Presupuestadas (PV)</span>
                             <p id="pres-kpi-pv" class="text-lg font-black text-emerald-400 font-mono">$0.00 MXN</p>
-                        </div>
-                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                            <span class="text-[10px] font-bold uppercase text-slate-500 block">Unidades a Producir</span>
-                            <p id="pres-kpi-unidades" class="text-lg font-black text-indigo-950 font-mono">0 Pzas</p>
                         </div>
                         <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl">
                             <span class="text-[10px] font-bold uppercase text-emerald-800 block">Utilidad Neta Proyectada</span>
@@ -1040,12 +1042,36 @@
                                         <th class="border border-slate-300 p-2">Ciclo / Demanda</th>
                                         <th class="border border-slate-300 p-2 text-right">Ventas Hist. (V)</th>
                                         <th class="border border-slate-300 p-2 text-right">Ventas Presup. (PV)</th>
-                                        <th class="border border-slate-300 p-2 text-right">Costo Prod. Presup.</th>
+                                        <th class="border border-slate-300 p-2 text-right">Costos Trim.</th>
+                                        <th class="border border-slate-300 p-2 text-right">Gastos Trim.</th>
+                                        <th class="border border-slate-300 p-2 text-right">Utilidad Bruta Est.</th>
                                         <th class="border border-slate-300 p-2 text-right">Utilidad Neta Est.</th>
                                         <th class="border border-slate-300 p-2">Unid. Producir</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tb-pres-trimestres" class="divide-y divide-slate-200 font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-slate-50 border border-slate-300 rounded-xl space-y-2">
+                        <div class="flex flex-wrap justify-between items-center border-b border-slate-300 pb-1.5">
+                            <h4 class="font-black text-xs uppercase text-blue-950">📅 Panorama Semestral 2026 (Comparativo S1 vs. S2)</h4>
+                            <span class="text-[11px] font-semibold text-slate-600">Agrupación semestral: Primer Semestre (Ene–Jun) y Segundo Semestre (Jul–Dic)</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse border border-slate-300 text-xs text-center bg-white">
+                                <thead class="bg-indigo-950 text-white font-bold">
+                                    <tr>
+                                        <th class="border border-slate-300 p-2 text-left">Semestre / Periodo</th>
+                                        <th class="border border-slate-300 p-2">Comportamiento</th>
+                                        <th class="border border-slate-300 p-2 text-right">Ventas Hist. (V)</th>
+                                        <th class="border border-slate-300 p-2 text-right">Ventas Presup. (PV)</th>
+                                        <th class="border border-slate-300 p-2 text-right">Costo Prod. Presup.</th>
+                                        <th class="border border-slate-300 p-2 text-right">Utilidad Neta Est.</th>
+                                        <th class="border border-slate-300 p-2">Unid. Producir</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tb-pres-semestres" class="divide-y divide-slate-200 font-medium"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1095,10 +1121,16 @@
                         </div>
                     </div>
 
-                    <!-- Notas Técnicas Completas (Formato HTML Limpio sin LaTeX crudo) -->
+                    <!-- Botón y Panel Colapsable de Memoria Técnica -->
                     <div class="p-4 bg-amber-50 border border-amber-300 rounded-xl text-xs space-y-3 text-slate-800">
-                        <h5 class="font-bold text-amber-950 uppercase border-b border-amber-200 pb-1">📌 Memoria Técnica y Notas de Auditoría Contable — Presupuesto Maestro</h5>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h5 class="font-bold text-amber-950 uppercase">📌 Memoria Técnica y Notas de Auditoría Contable — Presupuesto Maestro</h5>
+                            <button type="button" id="btn-toggle-memoria-presupuesto" onclick="toggleMemoriaTecnicaPresupuesto()" class="no-print px-3 py-1.5 bg-amber-900 hover:bg-amber-800 text-white font-bold text-xs rounded-lg transition shadow-sm">
+                                👁️ Mostrar Memoria Técnica
+                            </button>
+                        </div>
+
+                        <div id="panel-memoria-tecnica-presupuesto" class="hidden pt-2 border-t border-amber-200 grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div class="bg-white p-3 rounded-lg border border-amber-200 space-y-1.5">
                                 <p class="font-bold text-blue-950">1. Reclasificación Contable (NIF C-4):</p>
                                 <p class="leading-relaxed">Los <strong>Gastos de Producción (GIF)</strong> y la <strong>Mano de Obra Directa (MOD)</strong> integran el <em>Costo de Producción</em> inventariable. En <em>Gastos de Operación</em> se clasifican exclusivamente Administración, Venta y Distribución.</p>

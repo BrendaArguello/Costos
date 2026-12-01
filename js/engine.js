@@ -175,6 +175,26 @@ const OPTICAL_MARKET_CYCLES = {
         OPTIMISTA:   { fAjuste: -6000,  fCambio: 54000, fCrec: 78000,  eInf: 4.1, eDolar: 1.1, ePib: 3.3, dAdmin: 11.0, invFinal: 170 },
         CONSERVADOR: { fAjuste: -22000, fCambio: 20000, fCrec: 30000,  eInf: 5.4, eDolar: 3.2, ePib: 2.1, dAdmin: 3.5,  invFinal: 110 }
     },
+    S1: {
+        nombre: 'S1 (Ene–Jun) • Primer Semestre (Cuesta de Enero + Primavera)',
+        meses: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+        numMeses: 6,
+        cicloCorto: 'Primer Semestre (+1.5%)',
+        descripcion: 'Primer Semestre (Ene–Jun): Consolida Q1 (reposición médica) y Q2 (campaña solar y Día de Madres/Padre). Inflación promedio 4.45%, USD/MXN +1.65%, PIB óptico +2.6%.',
+        REALISTA:    { fAjuste: -30000, fCambio: 40000, fCrec: 53000,  eInf: 4.45, eDolar: 1.65, ePib: 2.6, dAdmin: 1.5,  invFinal: 120 },
+        OPTIMISTA:   { fAjuste: -15000, fCambio: 64000, fCrec: 87000,  eInf: 3.95, eDolar: 0.85, ePib: 3.15, dAdmin: 4.75, invFinal: 140 },
+        CONSERVADOR: { fAjuste: -48000, fCambio: 20000, fCrec: 24000,  eInf: 5.15, eDolar: 2.85, ePib: 1.95, dAdmin: -1.0, invFinal: 95 }
+    },
+    S2: {
+        nombre: 'S2 (Jul–Dic) • Segundo Semestre (Regreso a Clases + Buen Fin)',
+        meses: ['JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'],
+        numMeses: 6,
+        cicloCorto: 'Segundo Semestre (+8.5%)',
+        descripcion: 'Segundo Semestre (Jul–Dic): Semestre de mayor facturación anual al unir Q3 (Regreso a Clases) y Q4 (Buen Fin y cierre decembrino). Inflación 4.55%, USD/MXN +1.9%, PIB +2.8%.',
+        REALISTA:    { fAjuste: -29000, fCambio: 83000,  fCrec: 124000, eInf: 4.55, eDolar: 1.9,  ePib: 2.8,  dAdmin: 8.5, invFinal: 140 },
+        OPTIMISTA:   { fAjuste: -14000, fCambio: 116000, fCrec: 170000, eInf: 4.05, eDolar: 1.05, ePib: 3.35, dAdmin: 12.0, invFinal: 170 },
+        CONSERVADOR: { fAjuste: -46000, fCambio: 45000,  fCrec: 68000,  eInf: 5.35, eDolar: 3.1,  ePib: 2.1,  dAdmin: 4.25, invFinal: 110 }
+    },
     ANUAL: {
         nombre: 'ANUAL (12 Meses) • Consolidado Ejercicio 2026',
         meses: ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'],
